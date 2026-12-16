@@ -5,6 +5,7 @@ from database import engine
 from auth import router as auth_router
 from categories import router as category_router
 from incidents import router as incident_router
+from analytics import router as analytics_router
 
 app = FastAPI(
     title="OpsPilot AI",
@@ -15,6 +16,7 @@ app = FastAPI(
 app.include_router(auth_router)
 app.include_router(category_router)
 app.include_router(incident_router)
+app.include_router(analytics_router)
 
 
 @app.get("/")

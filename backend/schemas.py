@@ -131,3 +131,28 @@ class EngineerWorkloadResponse(BaseModel):
     name: str
     email: EmailStr
     active_incidents: int
+
+class CategoryCount(BaseModel):
+
+    category: str
+    count: int
+
+
+class DashboardResponse(BaseModel):
+
+    total_incidents: int
+    active_incidents: int
+    completed_incidents: int
+
+    overdue_incidents: int
+    due_soon_incidents: int
+
+    resolved_within_sla: int
+    resolved_after_sla: int
+
+    sla_compliance_rate: float | None
+    average_resolution_hours: float | None
+
+    by_status: dict[str, int]
+    by_priority: dict[str, int]
+    by_category: list[CategoryCount]
