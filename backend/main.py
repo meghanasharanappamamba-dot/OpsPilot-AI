@@ -6,11 +6,23 @@ from auth import router as auth_router
 from categories import router as category_router
 from incidents import router as incident_router
 from analytics import router as analytics_router
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title="OpsPilot AI",
     description="Intelligent IT Incident Management Platform",
     version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"]
 )
 
 app.include_router(auth_router)
