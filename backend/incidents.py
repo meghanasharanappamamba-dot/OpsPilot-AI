@@ -29,7 +29,18 @@ from incident_service import (
     calculate_priority,
     calculate_deadline
 )
+from datetime import datetime, timezone
 
+from sqlalchemy import func, and_
+
+from auth import require_admin
+
+from schemas import (
+    IncidentAssignment,
+    IncidentStatusUpdate,
+    EngineerWorkloadResponse
+)
+from incident_service import is_valid_transition
 
 router = APIRouter(
     prefix="/incidents",
@@ -188,3 +199,213 @@ def get_incident_updates(
         IncidentUpdate.created_at.asc(),
         IncidentUpdate.id.asc()
     ).all()
+
+@router.patch(
+    "/{incident_id}/assign",
+    response_model=IncidentResponse
+)
+def assign_incident(
+    incident_id: int,
+    assignment: IncidentAssignment,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+
+    incident = db.query(Incident).filter(
+        Incident.id == incident_id
+    ).with_for_update().first()
+
+    if not incident:
+        raise HTTPException(
+            status_code=404,
+            detail="Incident not found"
+        )
+
+    if incident.status not in [
+        "open",
+        "assigned"
+    ]:
+        raise HTTPException(
+            status_code=409,
+            detail="Incident cannot be assigned in its current status"
+        )
+
+    engineer = db.query(User).filter(
+        User.id == assignment.engineer_id,
+        User.role == "engineer",
+        User.is_active.is_(True)
+    ).first()
+
+    if not engineer:
+        raise HTTPException(
+            status_code=404,
+            detail="Active engineer not found"
+        )
+
+    previous_engineer = incident.assigned_to
+
+    incident.assigned_to = engineer.id
+    incident.status = "assigned"
+
+    update = IncidentUpdate(
+        incident_id=incident.id,
+        user_id=admin.id,
+        action="assigned",
+        message=(
+            f"Assigned to {engineer.name} "
+            f"(Engineer ID: {engineer.id}). "
+            f"Previous engineer ID: {previous_engineer}"
+        )
+    )
+
+    db.add(update)
+    db.commit()
+    db.refresh(incident)
+
+    return incident
+
+@router.patch(
+    "/{incident_id}/status",
+    response_model=IncidentResponse
+)
+def update_incident_status(
+    incident_id: int,
+    data: IncidentStatusUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    incident = accessible_incidents(
+        db,
+        user
+    ).filter(
+        Incident.id == incident_id
+    ).with_for_update().first()
+
+    if not incident:
+        raise HTTPException(
+            status_code=404,
+            detail="Incident not found"
+        )
+
+    if data.status == "closed":
+
+        if (
+            user.role != "admin"
+            and incident.reported_by != user.id
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="Only the reporter or admin can close an incident"
+            )
+
+    else:
+
+        if (
+            user.role != "admin"
+            and (
+                user.role != "engineer"
+                or incident.assigned_to != user.id
+            )
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="You cannot update this incident"
+            )
+
+    if not is_valid_transition(
+        incident.status,
+        data.status
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"Cannot change status from "
+                f"{incident.status} to {data.status}"
+            )
+        )
+
+    if (
+        data.status != "resolved"
+        and data.resolution is not None
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Resolution is only accepted when resolving an incident"
+        )
+
+    old_status = incident.status
+
+    if data.status == "resolved":
+
+        if not data.resolution or len(
+            data.resolution.strip()
+        ) < 10:
+            raise HTTPException(
+                status_code=422,
+                detail="Provide a valid resolution of at least 10 characters"
+            )
+
+        incident.resolution = data.resolution
+
+        incident.resolved_at = datetime.now(
+            timezone.utc
+        )
+
+    incident.status = data.status
+
+    update = IncidentUpdate(
+        incident_id=incident.id,
+        user_id=user.id,
+        action="status_changed",
+        message=(
+            f"Status changed from {old_status} "
+            f"to {data.status}"
+        )
+    )
+
+    db.add(update)
+
+    db.commit()
+    db.refresh(incident)
+
+    return incident
+
+@router.get(
+    "/engineers/workload",
+    response_model=list[EngineerWorkloadResponse]
+)
+def get_engineer_workload(
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+
+    workload = db.query(
+        User.id.label("engineer_id"),
+        User.name,
+        User.email,
+        func.count(Incident.id).label(
+            "active_incidents"
+        )
+    ).outerjoin(
+        Incident,
+        and_(
+            Incident.assigned_to == User.id,
+            Incident.status.in_([
+                "assigned",
+                "in_progress"
+            ])
+        )
+    ).filter(
+        User.role == "engineer",
+        User.is_active.is_(True)
+    ).group_by(
+        User.id,
+        User.name,
+        User.email
+    ).order_by(
+        func.count(Incident.id).asc(),
+        User.id.asc()
+    ).all()
+
+    return workload

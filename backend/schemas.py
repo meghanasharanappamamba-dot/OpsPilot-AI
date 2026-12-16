@@ -101,3 +101,33 @@ class IncidentUpdateResponse(BaseModel):
     model_config = ConfigDict(
         from_attributes=True
     )
+
+class IncidentAssignment(BaseModel):
+
+    engineer_id: int = Field(gt=0)
+
+
+class IncidentStatusUpdate(BaseModel):
+
+    status: Literal[
+        "in_progress",
+        "resolved",
+        "closed"
+    ]
+
+    resolution: str | None = Field(
+        default=None,
+        max_length=5000
+    )
+
+    model_config = ConfigDict(
+        str_strip_whitespace=True
+    )
+
+
+class EngineerWorkloadResponse(BaseModel):
+
+    engineer_id: int
+    name: str
+    email: EmailStr
+    active_incidents: int
