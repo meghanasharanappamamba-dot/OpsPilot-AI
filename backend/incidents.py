@@ -41,6 +41,7 @@ from schemas import (
     EngineerWorkloadResponse
 )
 from incident_service import is_valid_transition
+from typing import Literal
 
 router = APIRouter(
     prefix="/incidents",
@@ -132,17 +133,79 @@ def accessible_incidents(db: Session, user: User):
     response_model=list[IncidentResponse]
 )
 def get_incidents(
+
     skip: int = Query(default=0, ge=0),
-    limit: int = Query(default=50, ge=1, le=100),
+
+    limit: int = Query(
+        default=50,
+        ge=1,
+        le=100
+    ),
+
+    search: str | None = Query(
+        default=None,
+        max_length=200
+    ),
+
+    status: Literal[
+        "open",
+        "assigned",
+        "in_progress",
+        "resolved",
+        "closed"
+    ] | None = None,
+
+    priority: Literal[
+        "low",
+        "medium",
+        "high",
+        "critical"
+    ] | None = None,
+
     user: User = Depends(get_current_user),
+
     db: Session = Depends(get_db)
 ):
 
-    return accessible_incidents(
-        db,
-        user
-    ).order_by(
-        Incident.created_at.desc()
+    query = accessible_incidents(db, user)
+
+    if search and search.strip():
+
+        query = query.filter(
+
+            or_(
+
+                Incident.title.icontains(
+                    search.strip(),
+                    autoescape=True
+                ),
+
+                Incident.description.icontains(
+                    search.strip(),
+                    autoescape=True
+                )
+
+            )
+
+        )
+
+    if status:
+
+        query = query.filter(
+            Incident.status == status
+        )
+
+    if priority:
+
+        query = query.filter(
+            Incident.priority == priority
+        )
+
+    return query.order_by(
+
+        Incident.created_at.desc(),
+        Incident.id.desc()
+
     ).offset(skip).limit(limit).all()
 
 @router.get(
