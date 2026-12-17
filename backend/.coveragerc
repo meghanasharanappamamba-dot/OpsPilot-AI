@@ -1,0 +1,17 @@
+[run]
+source = .
+omit =
+    tests/*
+    */tests/*
+    venv/*
+    */venv/*
+    create_admin.py
+    init_db.py
+    ml/train_classifier.py
+
+[report]
+show_missing = True
+precision = 2
+
+[html]
+directory = htmlcov

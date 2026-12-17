@@ -34,3 +34,9 @@ Thumbs.db
 
 # Generated ML artifacts
 backend/ml/artifacts/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
