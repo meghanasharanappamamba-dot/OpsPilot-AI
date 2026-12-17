@@ -156,3 +156,31 @@ class DashboardResponse(BaseModel):
     by_status: dict[str, int]
     by_priority: dict[str, int]
     by_category: list[CategoryCount]
+
+
+class CategorySuggestionRequest(BaseModel):
+
+    title: str = Field(
+        min_length=5,
+        max_length=200
+    )
+
+    description: str = Field(
+        min_length=10,
+        max_length=5000
+    )
+
+    model_config = ConfigDict(
+        str_strip_whitespace=True
+    )
+
+
+class CategorySuggestionResponse(BaseModel):
+
+    category_id: int | None
+
+    category: str | None
+
+    model_score: float | None
+
+    message: str

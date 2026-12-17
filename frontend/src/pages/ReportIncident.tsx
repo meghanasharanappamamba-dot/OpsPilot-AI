@@ -16,6 +16,15 @@ import type {
   ImpactLevel
 } from '../types/incidents'
 
+import { Sparkles } from 'lucide-react'
+
+import { suggestCategory } from
+  '../services/incidentService'
+
+import type {
+  CategorySuggestionResponse
+} from '../types/incidents'
+
 
 export default function ReportIncident({
   token
@@ -42,6 +51,15 @@ export default function ReportIncident({
 
   })
 
+  const [suggesting, setSuggesting] =
+  useState(false)
+
+const [suggestion, setSuggestion] =
+  useState<CategorySuggestionResponse | null>(null)
+
+const [suggestionError, setSuggestionError] =
+  useState('')
+
 
   useEffect(() => {
 
@@ -67,10 +85,106 @@ export default function ReportIncident({
 
   }, [token])
 
+  async function handleSuggestCategory() {
+
+  if (
+    form.title.trim().length < 5 ||
+    form.description.trim().length < 10
+  ) {
+
+    setSuggestionError(
+      'Please enter a valid title and description first.'
+    )
+
+    return
+
+  }
+
+  setSuggesting(true)
+
+  setSuggestion(null)
+
+  setSuggestionError('')
+
+
+  try {
+
+    const result = await suggestCategory(
+
+      {
+
+        title: form.title.trim(),
+
+        description: form.description.trim()
+
+      },
+
+      token
+
+    )
+
+    setSuggestion(result)
+
+  } catch (err) {
+
+    setSuggestionError(
+
+      err instanceof Error
+
+        ? err.message
+
+        : 'Unable to generate category suggestion'
+
+    )
+
+  } finally {
+
+    setSuggesting(false)
+
+  }
+
+}
+
+function acceptSuggestion() {
+
+  if (!suggestion || suggestion.category_id === null) {
+
+    return
+
+  }
+
+  if (!categories.some(
+    category => category.id === suggestion.category_id
+  )) {
+
+    setSuggestionError(
+      'The suggested category is not available in the category list.'
+    )
+
+    return
+
+  }
+
+  setForm(current => ({
+
+    ...current,
+
+    category_id: suggestion.category_id
+
+  }))
+
+  setSuggestion(null)
+
+  setSuggestionError('')
+
+}
+
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
   ) {
+
+    if (suggesting || loading) return
 
     event.preventDefault()
 
@@ -145,10 +259,18 @@ export default function ReportIncident({
             minLength={5}
             maxLength={200}
             value={form.title}
-            onChange={e => setForm({
-              ...form,
-              title: e.target.value
-            })}
+disabled={suggesting || loading}
+onChange={e => {
+
+  setForm(current => ({
+    ...current,
+    title: e.target.value
+  }))
+
+  setSuggestion(null)
+  setSuggestionError('')
+
+}}
             placeholder="Example: Payment service unavailable"
             className={fieldClass}
           />
@@ -170,15 +292,166 @@ export default function ReportIncident({
             maxLength={5000}
             rows={5}
             value={form.description}
-            onChange={e => setForm({
-              ...form,
-              description: e.target.value
-            })}
+disabled={suggesting || loading}
+onChange={e => {
+
+  setForm(current => ({
+    ...current,
+    description: e.target.value
+  }))
+
+  setSuggestion(null)
+  setSuggestionError('')
+
+}}
             placeholder="Describe the issue and how it affects you"
             className={fieldClass}
           />
 
         </div>
+
+        <div className="space-y-3">
+
+  <button
+    type="button"
+    onClick={handleSuggestCategory}
+    disabled={
+      suggesting ||
+      loading ||
+      form.title.trim().length < 5 ||
+      form.description.trim().length < 10
+    }
+    className="flex items-center gap-2
+      rounded-lg border border-teal-300
+      bg-teal-50 text-teal-700
+      hover:bg-teal-100 px-4 py-3
+      font-medium disabled:opacity-50"
+  >
+
+    <Sparkles size={18} />
+
+    {suggesting
+      ? 'Analyzing incident...'
+      : 'Suggest category using AI'}
+
+  </button>
+
+
+  {suggestionError && (
+
+    <div
+      role="alert"
+      className="rounded-lg bg-red-50
+        text-red-700 p-3 text-sm"
+    >
+
+      {suggestionError}
+
+    </div>
+
+  )}
+
+
+  {suggestion && (
+
+    <div className="rounded-xl border
+      border-teal-200 bg-teal-50 p-5">
+
+
+      <div className="flex items-center
+        gap-2 text-teal-800">
+
+        <Sparkles size={20} />
+
+        <h3 className="font-semibold">
+
+          AI category recommendation
+
+        </h3>
+
+      </div>
+
+
+      {suggestion.category_id !== null ? (
+
+        <div className="mt-4">
+
+          <p className="text-sm text-slate-600">
+
+            Recommended category
+
+          </p>
+
+          <p className="text-2xl font-bold
+            text-teal-800 mt-1">
+
+            {suggestion.category}
+
+          </p>
+
+          <p className="text-sm
+            text-slate-600 mt-3">
+
+            {suggestion.message}
+
+          </p>
+
+
+          <div className="flex gap-3 mt-5">
+
+            <button
+              type="button"
+              onClick={acceptSuggestion}
+              disabled={loading || suggesting}
+              className="rounded-lg
+                bg-teal-600 text-white
+                px-4 py-2 font-medium
+                hover:bg-teal-700
+                disabled:opacity-50"
+            >
+
+              Use suggestion
+
+            </button>
+
+
+            <button
+              type="button"
+              onClick={() => {
+
+                setSuggestion(null)
+                setSuggestionError('')
+
+              }}
+              className="rounded-lg
+                border border-teal-300
+                text-teal-700 px-4 py-2"
+            >
+
+              Dismiss
+
+            </button>
+
+          </div>
+
+        </div>
+
+      ) : (
+
+        <p className="text-sm
+          text-slate-700 mt-3">
+
+          {suggestion.message}
+
+        </p>
+
+      )}
+
+    </div>
+
+  )}
+
+</div>
 
 
         <div>
@@ -312,7 +585,7 @@ export default function ReportIncident({
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || suggesting}
           className="rounded-lg bg-teal-600
             hover:bg-teal-700 text-white
             px-6 py-3 font-medium

@@ -1,3 +1,9 @@
+import type {
+  CategorySuggestionRequest,
+  CategorySuggestionResponse
+} from '../types/incidents'
+
+
 import { apiRequest } from './api'
 
 import type {
@@ -156,6 +162,26 @@ export function updateIncidentStatus(
         status,
         resolution
       })
+    },
+    token
+  )
+}
+
+export function suggestCategory(
+  data: CategorySuggestionRequest,
+  token: string
+) {
+
+  return apiRequest<CategorySuggestionResponse>(
+    '/ml/suggest-category',
+    {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json'
+      },
+
+      body: JSON.stringify(data)
     },
     token
   )

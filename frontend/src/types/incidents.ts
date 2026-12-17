@@ -72,3 +72,23 @@ export interface IncidentUpdate {
 
   created_at: string
 }
+
+export interface CategorySuggestionRequest {
+
+  title: string
+  description: string
+
+}
+
+
+export interface CategorySuggestionResponse {
+
+  category_id: number | null
+
+  category: string | null
+
+  model_score: number | null
+
+  message: string
+
+}

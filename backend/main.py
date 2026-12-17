@@ -7,6 +7,7 @@ from categories import router as category_router
 from incidents import router as incident_router
 from analytics import router as analytics_router
 from fastapi.middleware.cors import CORSMiddleware
+from ml_routes import router as ml_router
 
 app = FastAPI(
     title="OpsPilot AI",
@@ -29,7 +30,7 @@ app.include_router(auth_router)
 app.include_router(category_router)
 app.include_router(incident_router)
 app.include_router(analytics_router)
-
+app.include_router(ml_router)
 
 @app.get("/")
 def home():
