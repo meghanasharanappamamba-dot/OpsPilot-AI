@@ -114,3 +114,80 @@ jobs:
 
       - name: Build frontend
         run: npm run build
+  
+
+  docker:
+    name: Docker Build and Smoke Test
+
+    runs-on: ubuntu-latest
+
+    needs: [backend, frontend]
+
+    timeout-minutes: 25
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Create temporary Docker environment
+        run: |
+          cat > .env.docker <<EOF
+          DB_HOST=db
+          DB_PORT=5432
+          DB_NAME=opspilot_container_db
+          DB_USER=opspilot
+          DB_PASSWORD=$(openssl rand -hex 24)
+          SECRET_KEY=$(openssl rand -hex 32)
+          ACCESS_TOKEN_EXPIRE_MINUTES=30
+          EOF
+
+      - name: Build and start Docker containers
+        run: |
+          docker compose --env-file .env.docker up \
+            --build -d --wait --wait-timeout 180
+
+      - name: Initialize database
+        run: |
+          docker compose --env-file .env.docker \
+            exec -T backend python init_db.py
+
+      - name: Verify backend health
+        run: |
+          curl --fail --show-error \
+            http://127.0.0.1:8000/health
+
+      - name: Verify database connectivity
+        run: |
+          curl --fail --show-error \
+            http://127.0.0.1:8000/health/db
+
+      - name: Verify frontend
+        run: |
+          curl --fail --show-error \
+            http://127.0.0.1:5173/
+
+      - name: Verify Nginx reverse proxy
+        run: |
+          curl --fail --show-error \
+            http://127.0.0.1:5173/api/health
+
+      - name: Verify ML classifier
+        run: |
+          docker compose --env-file .env.docker exec -T backend \
+            python -c "from ml.predict_category import load_model; load_model(); print('ML classifier verified successfully')"
+
+      - name: Show container status
+        if: always()
+        run: |
+          docker compose --env-file .env.docker ps
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker compose --env-file .env.docker logs --no-color
+
+      - name: Cleanup Docker environment
+        if: always()
+        run: |
+          docker compose --env-file .env.docker down -v
