@@ -92,3 +92,28 @@ export interface CategorySuggestionResponse {
   message: string
 
 }
+
+export interface SimilarIncident {
+
+  incident_id: number
+
+  title: string
+
+  category_id: number | null
+
+  resolution: string
+
+  similarity: number
+
+}
+
+
+export interface ResolutionRecommendationResponse {
+
+  searched_count: number
+
+  matches: SimilarIncident[]
+
+  message: string
+
+}

@@ -24,6 +24,20 @@ from ml.predict_category import (
     predict_category
 )
 
+from sqlalchemy import func
+
+from models import Incident
+
+from incidents import accessible_incidents
+
+from schemas import (
+    ResolutionRecommendationResponse
+)
+
+from ml.semantic_search import (
+    rank_similar_incidents
+)
+
 
 router = APIRouter(
     prefix="/ml",
@@ -127,6 +141,186 @@ def suggest_category(
         "message": (
             "AI-generated category suggestion. "
             "Please review before accepting."
+        )
+
+    }
+
+@router.get(
+
+    "/incidents/{incident_id}/similar-resolutions",
+
+    response_model=ResolutionRecommendationResponse
+
+)
+def recommend_resolutions(
+
+    incident_id: int,
+
+    user: User = Depends(get_current_user),
+
+    db: Session = Depends(get_db)
+
+):
+
+    if user.role not in ["admin", "engineer"]:
+
+        raise HTTPException(
+            status_code=403,
+            detail="Engineer or administrator access required"
+        )
+
+
+    incident = accessible_incidents(
+        db,
+        user
+    ).filter(
+
+        Incident.id == incident_id
+
+    ).first()
+
+
+    if not incident:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Incident not found"
+        )
+
+
+    if (
+
+        user.role == "engineer"
+
+        and incident.assigned_to != user.id
+
+    ):
+
+        raise HTTPException(
+            status_code=403,
+            detail="Only the assigned engineer can access recommendations"
+        )
+
+
+    candidates = accessible_incidents(
+        db,
+        user
+    ).filter(
+
+        Incident.id != incident_id,
+
+        Incident.status.in_([
+            "resolved",
+            "closed"
+        ]),
+
+        Incident.resolution.isnot(None),
+
+        func.length(
+            func.trim(Incident.resolution)
+        ) > 0
+
+    ).order_by(
+
+        Incident.resolved_at.desc().nullslast(),
+
+        Incident.id.desc()
+
+    ).limit(200).all()
+
+
+    if not candidates:
+
+        return {
+
+            "searched_count": 0,
+
+            "matches": [],
+
+            "message": (
+                "No accessible resolved incidents "
+                "are available for comparison."
+            )
+
+        }
+
+
+    query_text = (
+        f"{incident.title} "
+        f"{incident.description}"
+    )
+
+
+    candidate_texts = [
+
+        f"{record.title} {record.description}"
+
+        for record in candidates
+
+    ]
+
+
+    try:
+
+        ranked_results = rank_similar_incidents(
+
+            query_text,
+
+            candidate_texts,
+
+            top_k=3
+
+        )
+
+    except (OSError, RuntimeError):
+
+        raise HTTPException(
+            status_code=503,
+            detail="Semantic search model is unavailable"
+        )
+
+
+    recommendations = []
+
+
+    for result in ranked_results:
+
+        record = candidates[
+            result["index"]
+        ]
+
+        recommendations.append({
+
+            "incident_id": record.id,
+
+            "title": record.title,
+
+            "category_id": record.category_id,
+
+            "resolution": record.resolution,
+
+            "similarity": result["similarity"]
+
+        })
+
+
+    return {
+
+        "searched_count": len(candidates),
+
+        "matches": recommendations,
+
+        "message": (
+
+            "Review similar resolved incidents "
+            "before applying any solution."
+
+            if recommendations
+
+            else
+
+            "No sufficiently similar resolved incidents found."
+
         )
 
     }

@@ -14,6 +14,10 @@ import type {
 } from '../types/incidents'
 import type { User } from '../types/auth' 
 
+import type {
+  ResolutionRecommendationResponse
+} from '../types/incidents'
+
 
 export function getIncidents(
   token: string,
@@ -185,4 +189,21 @@ export function suggestCategory(
     },
     token
   )
+}
+
+export function getSimilarResolutions(
+  incidentId: number,
+  token: string
+) {
+
+  return apiRequest<ResolutionRecommendationResponse>(
+
+    `/ml/incidents/${incidentId}/similar-resolutions`,
+
+    {},
+
+    token
+
+  )
+
 }

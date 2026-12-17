@@ -21,6 +21,9 @@ import IncidentActions from '../components/IncidentActions'
 
 import type { User } from '../types/auth'
 
+import ResolutionAssistant from
+  '../components/ResolutionAssistant'
+
 
 export default function IncidentDetails({
   token,
@@ -115,6 +118,24 @@ export default function IncidentDetails({
     )
   }
 
+  const canViewRecommendations =
+
+  (
+    user.role === 'admin' ||
+
+    (
+      user.role === 'engineer' &&
+      incident.assigned_to === user.id
+    )
+  )
+
+  &&
+
+  (
+    incident.status !== 'resolved' &&
+    incident.status !== 'closed'
+  )
+
 
   return (
 
@@ -200,6 +221,20 @@ export default function IncidentDetails({
       token={token}
       onUpdated={handleIncidentUpdated}
       />
+
+      {canViewRecommendations && (
+
+  <ResolutionAssistant
+
+    key={`resolution-${incident.id}`}
+
+    incidentId={incident.id}
+
+    token={token}
+
+  />
+
+)}
 
 
       <div className="grid md:grid-cols-2 gap-6">

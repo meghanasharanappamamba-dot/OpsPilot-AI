@@ -184,3 +184,24 @@ class CategorySuggestionResponse(BaseModel):
     model_score: float | None
 
     message: str
+
+class SimilarIncidentResponse(BaseModel):
+
+    incident_id: int
+
+    title: str
+
+    category_id: int | None
+
+    resolution: str
+
+    similarity: float
+
+
+class ResolutionRecommendationResponse(BaseModel):
+
+    searched_count: int
+
+    matches: list[SimilarIncidentResponse]
+
+    message: str
