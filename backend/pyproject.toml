@@ -20,22 +20,14 @@ dependencies = [
     "scipy==1.18.1",
     "scikit-learn==1.10.0",
     "joblib==1.6.0",
-    "torch==2.15.0",
-    "sentence-transformers==6.3.0",
-    "transformers==5.27.1",
+    "onnxruntime>=1.20,<2",
+    "tokenizers==0.23.3",
     "huggingface-hub==2.7.0"
 ]
 
 [tool.uv]
 package = false
 
-[tool.uv.sources]
-torch = { index = "pytorch-cpu" }
-
-[[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
 
 [tool.vercel.scripts]
 build = "python -m ml.train_classifier"

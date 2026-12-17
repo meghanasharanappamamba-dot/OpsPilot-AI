@@ -2,7 +2,12 @@ from functools import lru_cache
 
 import numpy as np
 
-from sentence_transformers import SentenceTransformer
+import os
+
+def SentenceTransformer(*args, **kwargs):
+    from sentence_transformers import SentenceTransformer as Transformer
+
+    return Transformer(*args, **kwargs)
 
 
 MODEL_NAME = (
@@ -12,6 +17,12 @@ MODEL_NAME = (
 
 @lru_cache(maxsize=1)
 def get_embedding_model():
+
+    if os.getenv("EMBEDDING_BACKEND", "torch").lower() == "onnx":
+
+        from ml.onnx_embeddings import OnnxEmbeddingModel
+
+        return OnnxEmbeddingModel(MODEL_NAME)
 
     return SentenceTransformer(
         MODEL_NAME,
