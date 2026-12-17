@@ -23,6 +23,12 @@ RUN python -m pip install -r requirements.txt \
 
 COPY . .
 
+# Train the incident category classifier
+RUN python -m ml.train_classifier
+
+# Verify the generated model
+RUN python -c "from ml.predict_category import load_model; load_model(); print('Classifier verified successfully')"
+
 EXPOSE 8000
 
 CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
