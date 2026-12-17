@@ -20,6 +20,8 @@ import DashboardLayout from
 import type { User } from './types/auth'
 import EngineerManagement from './pages/EngineerManagement'
 
+import SLAMonitoring from './pages/SLAMonitoring'
+
 
 interface Session {
 
@@ -110,6 +112,13 @@ function App() {
     session.user.role === 'admin'
       ? <EngineerManagement token={session.token} />
       : <Navigate to="/" replace />
+  }
+/>
+
+<Route
+  path="/sla"
+  element={
+    <SLAMonitoring token={session.token} />
   }
 />
 

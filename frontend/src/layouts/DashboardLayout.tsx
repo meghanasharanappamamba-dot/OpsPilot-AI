@@ -10,6 +10,7 @@ import type { User } from '../types/auth'
 import { NavLink } from 'react-router-dom'
 import { Ticket, PlusCircle } from 'lucide-react'
 import { Users } from 'lucide-react'
+import { Timer } from 'lucide-react'
 
 interface DashboardLayoutProps {
   user: User
@@ -64,6 +65,11 @@ export default function DashboardLayout({
     label: 'Report incident',
     icon: PlusCircle
   },
+  {
+  to: '/sla',
+  label: 'SLA Monitoring',
+  icon: Timer
+},
   ...(user.role === 'admin'
     ? [
         {
