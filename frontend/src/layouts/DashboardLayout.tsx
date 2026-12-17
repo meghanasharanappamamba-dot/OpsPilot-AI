@@ -9,6 +9,7 @@ import type { ReactNode } from 'react'
 import type { User } from '../types/auth'
 import { NavLink } from 'react-router-dom'
 import { Ticket, PlusCircle } from 'lucide-react'
+import { Users } from 'lucide-react'
 
 interface DashboardLayoutProps {
   user: User
@@ -48,22 +49,31 @@ export default function DashboardLayout({
         <nav className="flex-1 space-y-2">
 
   {[
-    {
-      to: '/',
-      label: 'Overview',
-      icon: LayoutDashboard
-    },
-    {
-      to: '/incidents',
-      label: 'Incidents',
-      icon: Ticket
-    },
-    {
-      to: '/incidents/new',
-      label: 'Report incident',
-      icon: PlusCircle
-    }
-  ].map(item => (
+  {
+    to: '/',
+    label: 'Overview',
+    icon: LayoutDashboard
+  },
+  {
+    to: '/incidents',
+    label: 'Incidents',
+    icon: Ticket
+  },
+  {
+    to: '/incidents/new',
+    label: 'Report incident',
+    icon: PlusCircle
+  },
+  ...(user.role === 'admin'
+    ? [
+        {
+          to: '/engineers',
+          label: 'Engineers',
+          icon: Users
+        }
+      ]
+    : [])
+].map(item => (
 
     <NavLink
       key={item.to}

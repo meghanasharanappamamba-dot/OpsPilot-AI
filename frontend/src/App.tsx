@@ -18,6 +18,7 @@ import DashboardLayout from
   './layouts/DashboardLayout'
 
 import type { User } from './types/auth'
+import EngineerManagement from './pages/EngineerManagement'
 
 
 interface Session {
@@ -94,11 +95,25 @@ function App() {
           />
 
           <Route
-            path="/incidents/:id"
-            element={
-              <IncidentDetails token={session.token} />
-            }
+          path="/incidents/:id"
+          element={
+          <IncidentDetails
+          token={session.token}
+          user={session.user}
           />
+          }
+          />
+
+          <Route
+  path="/engineers"
+  element={
+    session.user.role === 'admin'
+      ? <EngineerManagement token={session.token} />
+      : <Navigate to="/" replace />
+  }
+/>
+
+          
 
           <Route
             path="*"

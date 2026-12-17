@@ -6,6 +6,7 @@ import type {
   IncidentUpdate,
   Category
 } from '../types/incidents'
+import type { User } from '../types/auth' 
 
 
 export function getIncidents(
@@ -96,6 +97,66 @@ export function getIncidentUpdates(
   return apiRequest<IncidentUpdate[]>(
     `/incidents/${id}/updates`,
     {},
+    token
+  )
+}
+
+
+export function getEngineers(token: string) {
+
+  return apiRequest<User[]>(
+    '/auth/engineers',
+    {},
+    token
+  )
+}
+
+
+export function assignIncident(
+  incidentId: number,
+  engineerId: number,
+  token: string
+) {
+
+  return apiRequest<Incident>(
+    `/incidents/${incidentId}/assign`,
+    {
+      method: 'PATCH',
+
+      headers: {
+        'Content-Type': 'application/json'
+      },
+
+      body: JSON.stringify({
+        engineer_id: engineerId
+      })
+    },
+    token
+  )
+}
+
+
+export function updateIncidentStatus(
+  incidentId: number,
+  status: 'in_progress' | 'resolved' | 'closed',
+  token: string,
+  resolution?: string
+) {
+
+  return apiRequest<Incident>(
+    `/incidents/${incidentId}/status`,
+    {
+      method: 'PATCH',
+
+      headers: {
+        'Content-Type': 'application/json'
+      },
+
+      body: JSON.stringify({
+        status,
+        resolution
+      })
+    },
     token
   )
 }

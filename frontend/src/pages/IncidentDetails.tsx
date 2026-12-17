@@ -17,12 +17,17 @@ import type {
   Incident,
   IncidentUpdate
 } from '../types/incidents'
+import IncidentActions from '../components/IncidentActions'
+
+import type { User } from '../types/auth'
 
 
 export default function IncidentDetails({
-  token
+  token,
+  user
 }: {
   token: string
+  user: User
 }) {
 
   const { id } = useParams()
@@ -34,6 +39,8 @@ export default function IncidentDetails({
     useState<IncidentUpdate[]>([])
 
   const [error, setError] = useState('')
+
+  const [refreshKey, setRefreshKey] = useState(0)
 
 
   useEffect(() => {
@@ -78,7 +85,17 @@ export default function IncidentDetails({
       active = false
     }
 
-  }, [id, token])
+  }, [id, token, refreshKey])
+
+  function handleIncidentUpdated(
+  updatedIncident: Incident
+) {
+
+  setIncident(updatedIncident)
+
+  setRefreshKey(current => current + 1)
+
+}
 
 
   if (error) {
@@ -175,6 +192,14 @@ export default function IncidentDetails({
         )}
 
       </div>
+
+      <IncidentActions
+      key={incident.id}
+      incident={incident}
+      user={user}
+      token={token}
+      onUpdated={handleIncidentUpdated}
+      />
 
 
       <div className="grid md:grid-cols-2 gap-6">
