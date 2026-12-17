@@ -1,0 +1,22 @@
+text,category
+"Office computers cannot resolve internal domain names",Network
+"Remote employees are experiencing unstable VPN connectivity",Network
+"Devices fail to obtain addresses from the DHCP server",Network
+"The laptop display contains horizontal lines",Hardware
+"The workstation power supply appears to have failed",Hardware
+"The printer rollers are damaged and unable to feed paper",Hardware
+"Spreadsheet application terminates when exporting files",Software
+"The latest release produces an unexpected exception during checkout",Software
+"The application fails to save changes made by users",Software
+"PostgreSQL queries return errors after a schema change",Database
+"Database transactions are waiting on locked resources",Database
+"The application cannot establish a connection to the data store",Database
+"The employee is unable to authenticate using valid credentials",Authentication
+"Multi factor verification fails during account sign in",Authentication
+"The identity provider rejects the user's login request",Authentication
+"Service response latency increases during periods of heavy traffic",Performance
+"The dashboard is responding slowly because memory consumption is high",Performance
+"API requests are taking longer than the expected response time",Performance
+"An employee reported a fraudulent email containing a suspicious link",Security
+"Monitoring tools detected an unauthorized attempt to retrieve sensitive data",Security
+"Endpoint protection identified a potentially malicious executable",Security

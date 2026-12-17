@@ -1,0 +1,71 @@
+text,category
+"Unable to connect to the office WiFi network",Network
+"Internet connection keeps disconnecting throughout the day",Network
+"Cannot access remote servers through the VPN",Network
+"Network cable connected but there is no internet access",Network
+"DNS lookup fails when accessing internal websites",Network
+"Router is not providing an IP address to connected devices",Network
+"Unable to reach another computer on the local network",Network
+"Firewall connectivity rules are blocking access to the server",Network
+"Packet loss detected between office network devices",Network
+"Wireless access point is unavailable on the second floor",Network
+"Laptop screen is flickering continuously",Hardware
+"Computer does not start after pressing the power button",Hardware
+"Keyboard keys are not responding",Hardware
+"External monitor is displaying a blank screen",Hardware
+"Printer is experiencing a physical paper jam",Hardware
+"Hard drive is making unusual clicking sounds",Hardware
+"Laptop battery is not charging",Hardware
+"Computer shuts down because of overheating",Hardware
+"USB port is not detecting connected devices",Hardware
+"Mouse has stopped responding despite replacing batteries",Hardware
+"Application crashes whenever a document is opened",Software
+"Unable to install the latest application update",Software
+"Application displays an unexpected runtime error",Software
+"Software installation fails due to missing dependencies",Software
+"Checkout button does not work in the application",Software
+"Application closes unexpectedly during file export",Software
+"Reports are generated with incorrect formatting",Software
+"New application version contains a calculation bug",Software
+"PDF viewer does not open supported documents",Software
+"Save functionality is failing after the software update",Software
+"Database connection pool has been exhausted",Database
+"SQL query fails due to a missing database table",Database
+"PostgreSQL service is not accepting connections",Database
+"Database transaction fails with a deadlock error",Database
+"Unable to insert records because of constraint violations",Database
+"Database replication is not synchronizing correctly",Database
+"Database backup process fails during execution",Database
+"Unable to retrieve records from the database",Database
+"SQL statement fails because of incorrect column names",Database
+"Database migration failed while modifying the schema",Database
+"Unable to login using the correct username and password",Authentication
+"User account is locked after multiple login attempts",Authentication
+"Password reset link is not working",Authentication
+"Two factor authentication code is not being received",Authentication
+"Single sign on login fails for employee accounts",Authentication
+"Access token expires immediately after authentication",Authentication
+"User cannot access the system after resetting credentials",Authentication
+"Login page repeatedly asks for identity verification",Authentication
+"Authentication server rejects valid credentials",Authentication
+"Employee is denied access due to incorrect permissions",Authentication
+"Application takes several minutes to load",Performance
+"Website response time has increased substantially",Performance
+"Server CPU utilization remains unusually high",Performance
+"Application becomes extremely slow during peak hours",Performance
+"API response latency is affecting users",Performance
+"System performance decreases as memory usage increases",Performance
+"Dashboard rendering takes longer than expected",Performance
+"File processing takes significantly longer than usual",Performance
+"Application becomes unresponsive under heavy load",Performance
+"Server resources are overloaded by concurrent requests",Performance
+"Suspicious login activity detected from an unknown location",Security
+"Employee received a phishing email requesting credentials",Security
+"Antivirus detected malicious software on a workstation",Security
+"Unauthorized access detected on a restricted system",Security
+"Sensitive company information was exposed unexpectedly",Security
+"Suspicious network traffic suggests a possible cyberattack",Security
+"Ransomware warning appeared on an employee computer",Security
+"Multiple unauthorized account access attempts were detected",Security
+"Potential data breach reported by the monitoring system",Security
+"Unknown application is attempting to access confidential files",Security
