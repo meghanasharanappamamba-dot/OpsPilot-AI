@@ -40,3 +40,6 @@ backend/ml/artifacts/
 .coverage
 .coverage.*
 htmlcov/
+
+# Docker environment variables
+.env.docker
