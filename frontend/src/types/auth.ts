@@ -29,3 +29,28 @@ export interface EngineerWorkload {
   email: string
   active_incidents: number
 }
+
+export interface EngineerRecommendation {
+
+  engineer_id: number
+
+  name: string
+
+  active_incidents: number
+
+  category_resolutions: number
+
+  score: number
+
+}
+
+
+export interface EngineerRecommendationResponse {
+
+  category_name: string | null
+
+  ranking_basis: string
+
+  recommendations: EngineerRecommendation[]
+
+}

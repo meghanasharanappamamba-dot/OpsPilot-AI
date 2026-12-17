@@ -17,6 +17,9 @@ import type { User } from '../types/auth'
 
 import type { Incident } from '../types/incidents'
 
+import EngineerRecommendations from
+  './EngineerRecommendations'
+
 
 interface IncidentActionsProps {
 
@@ -284,6 +287,22 @@ export default function IncidentActions({
       {canAssign && (
 
         <div className="space-y-3">
+
+            <EngineerRecommendations
+
+  key={`recommend-${incident.id}-${incident.assigned_to}`}
+
+  incidentId={incident.id}
+
+  token={token}
+
+  selectedEngineerId={engineerId}
+
+  disabled={loading}
+
+  onSelect={id => setEngineerId(String(id))}
+
+/>
 
           <h3 className="font-medium">
 

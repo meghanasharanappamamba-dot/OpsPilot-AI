@@ -205,3 +205,24 @@ class ResolutionRecommendationResponse(BaseModel):
     matches: list[SimilarIncidentResponse]
 
     message: str
+
+class EngineerRecommendation(BaseModel):
+
+    engineer_id: int
+
+    name: str
+
+    active_incidents: int
+
+    category_resolutions: int
+
+    score: float
+
+
+class EngineerRecommendationResponse(BaseModel):
+
+    category_name: str | None
+
+    ranking_basis: str
+
+    recommendations: list[EngineerRecommendation]

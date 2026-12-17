@@ -38,6 +38,16 @@ from ml.semantic_search import (
     rank_similar_incidents
 )
 
+from models import IncidentUpdate
+
+from auth import require_admin
+
+from schemas import EngineerRecommendationResponse
+
+from ml.engineer_recommender import (
+    calculate_engineer_score
+)
+
 
 router = APIRouter(
     prefix="/ml",
@@ -322,5 +332,246 @@ def recommend_resolutions(
             "No sufficiently similar resolved incidents found."
 
         )
+
+    }
+
+@router.get(
+
+    "/incidents/{incident_id}/recommend-engineers",
+
+    response_model=EngineerRecommendationResponse
+
+)
+def recommend_engineers(
+
+    incident_id: int,
+
+    admin: User = Depends(require_admin),
+
+    db: Session = Depends(get_db)
+
+):
+
+    incident = db.get(
+        Incident,
+        incident_id
+    )
+
+
+    if not incident:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Incident not found"
+        )
+
+
+    if incident.status not in [
+        "open",
+        "assigned"
+    ]:
+
+        raise HTTPException(
+            status_code=409,
+            detail="Incident is not eligible for assignment"
+        )
+
+
+    engineers = db.query(User).filter(
+
+        User.role == "engineer",
+
+        User.is_active.is_(True)
+
+    ).all()
+
+
+    category = (
+
+        db.get(
+            Category,
+            incident.category_id
+        )
+
+        if incident.category_id is not None
+
+        else None
+
+    )
+
+
+    workload_rows = db.query(
+
+        Incident.assigned_to,
+
+        func.count(Incident.id)
+
+    ).filter(
+
+        Incident.status.in_([
+            "assigned",
+            "in_progress"
+        ]),
+
+        Incident.assigned_to.isnot(None),
+
+        Incident.id != incident_id
+
+    ).group_by(
+
+        Incident.assigned_to
+
+    ).all()
+
+
+    workloads = {
+
+        engineer_id: count
+
+        for engineer_id, count in workload_rows
+
+    }
+
+
+    experience = {}
+
+
+    if incident.category_id is not None:
+
+        experience_rows = db.query(
+
+            IncidentUpdate.user_id,
+
+            func.count(
+                func.distinct(Incident.id)
+            )
+
+        ).join(
+
+            Incident,
+
+            Incident.id == IncidentUpdate.incident_id
+
+        ).filter(
+
+            Incident.category_id == incident.category_id,
+
+            Incident.status.in_([
+                "resolved",
+                "closed"
+            ]),
+
+            IncidentUpdate.action == "status_changed",
+
+            IncidentUpdate.message ==
+                "Status changed from in_progress to resolved"
+
+        ).group_by(
+
+            IncidentUpdate.user_id
+
+        ).all()
+
+
+        experience = {
+
+            engineer_id: count
+
+            for engineer_id, count in experience_rows
+
+        }
+
+
+    use_experience = any(
+
+        experience.get(engineer.id, 0) > 0
+
+        for engineer in engineers
+
+    )
+
+
+    recommendations = []
+
+
+    for engineer in engineers:
+
+        active_count = workloads.get(
+            engineer.id,
+            0
+        )
+
+        resolution_count = experience.get(
+            engineer.id,
+            0
+        )
+
+
+        score = calculate_engineer_score(
+
+            resolution_count,
+
+            active_count,
+
+            use_experience
+
+        )
+
+
+        recommendations.append({
+
+            "engineer_id": engineer.id,
+
+            "name": engineer.name,
+
+            "active_incidents": active_count,
+
+            "category_resolutions": resolution_count,
+
+            "score": score
+
+        })
+
+
+    recommendations.sort(
+
+        key=lambda item: (
+
+            -item["score"],
+
+            item["active_incidents"],
+
+            -item["category_resolutions"],
+
+            item["engineer_id"]
+
+        )
+
+    )
+
+
+    return {
+
+        "category_name": (
+
+            category.name
+
+            if category
+
+            else None
+
+        ),
+
+        "ranking_basis": (
+
+            "category_experience_and_workload"
+
+            if use_experience
+
+            else "workload_only"
+
+        ),
+
+        "recommendations": recommendations[:3]
 
     }

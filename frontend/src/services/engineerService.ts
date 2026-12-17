@@ -6,6 +6,10 @@ import type {
   EngineerWorkload
 } from '../types/auth'
 
+import type {
+  EngineerRecommendationResponse
+} from '../types/auth'
+
 
 export function createEngineer(
   data: EngineerCreate,
@@ -37,4 +41,24 @@ export function getEngineerWorkload(
     {},
     token
   )
+}
+
+export function getEngineerRecommendations(
+
+  incidentId: number,
+
+  token: string
+
+) {
+
+  return apiRequest<EngineerRecommendationResponse>(
+
+    `/ml/incidents/${incidentId}/recommend-engineers`,
+
+    {},
+
+    token
+
+  )
+
 }
