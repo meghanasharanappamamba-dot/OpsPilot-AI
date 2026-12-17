@@ -1,0 +1,41 @@
+[project]
+name = "opspilot-ai"
+version = "1.0.0"
+description = "Intelligent IT Incident Management Platform"
+requires-python = ">=3.12,<3.13"
+
+dependencies = [
+    "fastapi==0.168.1",
+    "uvicorn==0.57.0",
+    "SQLAlchemy==2.1.10",
+    "psycopg2-binary==2.9.13",
+    "python-dotenv==1.2.4",
+    "PyJWT==2.15.1",
+    "pwdlib==0.4.2",
+    "argon2-cffi==25.1.0",
+    "pydantic==2.14.4",
+    "email-validator==2.4.0",
+    "python-multipart==0.0.34",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "scikit-learn==1.10.0",
+    "joblib==1.6.0",
+    "torch==2.15.0",
+    "sentence-transformers==6.3.0",
+    "transformers==5.27.1",
+    "huggingface-hub==2.7.0"
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.vercel.scripts]
+build = "python -m ml.train_classifier"
